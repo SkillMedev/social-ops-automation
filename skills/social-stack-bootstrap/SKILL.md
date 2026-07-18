@@ -15,7 +15,7 @@ Ask for, or infer from context: the channels in scope (X, LinkedIn, Threads, Ins
 
 **1. Inventory the connection.** List every tool the scheduler's MCP exposes (or every API endpoint you will rely on). Write the list down before testing anything.
 
-**2. Probe every tool with a real call.** Do not trust tool descriptions. Call each tool with safe, read-only arguments first. For write tools, use a draft or a far-future scheduled slot you immediately delete. Record for each tool:
+**2. Probe every tool with a real call.** Do not trust tool descriptions. Call each tool with safe, read-only arguments first. For write tools: before probing, confirm a rollback path exists (a delete/update tool that can remove what the probe creates). If no rollback path exists, do NOT write-probe a live account — record the tool as **Unverified (no rollback path)** instead. An unverified write tool is a documented limitation; junk deposited in a production queue is not. Record for each tool:
 
 - **Working** — returns expected data. Note any required-but-undocumented parameters (e.g. a list endpoint that silently returns nothing without an explicit `status` parameter).
 - **Broken/unreliable** — errors, empty responses, approval failures. Note the exact error text. Mark these "retest before relying on," not permanently dead.
@@ -23,7 +23,7 @@ Ask for, or infer from context: the channels in scope (X, LinkedIn, Threads, Ins
 
 **3. Declare the manual boundary.** Every Missing capability becomes a documented manual step, stated bluntly: "Attaching media to a scheduled draft has no tool — this is a human step in the scheduler UI." Never design a downstream workflow that silently assumes a capability you proved absent. The manual boundary list is the most valuable artifact this skill produces.
 
-**4. Verify identity and state.** Confirm which account/workspace/social-set ID the connection actually controls — schedulers with multiple workspaces will happily let you post to the wrong one. Record the canonical IDs. Check one recently published post end-to-end: does the API's published state match reality? Note any inconsistencies (e.g. a published URL present but no published-at timestamp) as a standing verification requirement for the agent loop.
+**4. Verify identity and state.** Confirm which account/workspace/social-set ID the connection actually controls — schedulers with multiple workspaces will happily let you post to the wrong one. Record the canonical IDs. If the connection exposes no identity endpoint, record the ID as **UNVERIFIED** with the best available proxy (e.g. the channel list) and mark it as such — an explicitly-marked unverified claim is permitted in STACK.md; a silently assumed one is not. Check one recently published post end-to-end: does the API's published state match reality? Note any inconsistencies (e.g. a published URL present but no published-at timestamp) as a standing verification requirement for the agent loop.
 
 **5. Write STACK.md.** A single file downstream skills cite as ground truth:
 
